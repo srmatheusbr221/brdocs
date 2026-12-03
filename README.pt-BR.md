@@ -41,7 +41,7 @@ generateCnpj();                          // alfanumérico por padrão
 generateCnpj({ alphanumeric: false });   // só números
 ```
 
-Os números gerados passam na regra do dígito verificador, mas não pertencem a ninguém. Use só em testes.
+Os números gerados passam na regra do dígito verificador, mas não pertencem a ninguém. Use só em testes. Exemplos de formulário (um campo controlado em React e um campo `v-model` em Vue): [docs/forms.md](docs/forms.md).
 
 ## Como funciona o CNPJ alfanumérico
 

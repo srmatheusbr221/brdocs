@@ -42,7 +42,7 @@ generateCnpj({ alphanumeric: false });             // numbers only
 generateCnpj({ random: mySeededRandom });          // repeatable output
 ```
 
-These generators produce numbers that pass the check digit rules. They are not registered to anybody, and you shouldn't use them to pretend to be someone.
+These generators produce numbers that pass the check digit rules. They are not registered to anybody, and you shouldn't use them to pretend to be someone. Form examples (a controlled React input and a Vue `v-model` field): [docs/forms.md](docs/forms.md).
 
 ## API
 
