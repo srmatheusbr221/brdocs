@@ -7,3 +7,4 @@ export {
   cnpjCheckDigits,
 } from './cnpj.js';
 export { isValidCep, formatCep } from './cep.js';
+export { isValidCnh, cnhCheckDigits } from './cnh.js';

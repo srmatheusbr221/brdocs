@@ -59,6 +59,8 @@ These generators produce numbers that pass the check digit rules. They are not r
 | `cnpjCheckDigits(base12)` | The two check digits for a 12 character base. |
 | `isValidCep(value)` | Shape check only (`01310-100` or `01310100`). There is no check digit in a CEP. |
 | `formatCep(value)` | `00000-000`. |
+| `isValidCnh(value)` | CNH (driver's licence): 11 digits, two check digits. Accepts punctuation, rejects repeated digits. |
+| `cnhCheckDigits(base9)` | The two check digits for a 9 digit base. Throws `TypeError` otherwise. |
 
 TypeScript types are included (`src/index.d.ts`).
 
@@ -66,10 +68,24 @@ TypeScript types are included (`src/index.d.ts`).
 
 Same modulo-11 as before, same weights. The only change is that each character counts as `charCode - 48`, so `0`-`9` are worth 0-9 as always, `A` is 17, `B` is 18, and `Z` is 42. Only the first 12 characters can be letters; the two check digits at the end are always numbers. That detail is why old numeric CNPJs validate without any special case.
 
+## How the CNH check works, and where it comes from
+
+`isValidCnh` checks the two check digits at the end of the 11 digit CNH number.
+
+- **First digit:** the 9 base digits times weights `9..1`, modulo 11. A result of 10 or more becomes `0` and carries a discount of 2 into the second digit.
+- **Second digit:** the 9 base digits times weights `1..9`, modulo 11, minus the discount. A negative result gets 11 added, and 10 or more becomes `0`.
+
+**What is official and what is not.** CONTRAN Resolution 886/2021 (art. 4) says the Registro Nacional has 9 characters plus 2 check digits and that the check digit uses a "modulo 11" routine where a remainder of 0 or 1 gives digit 0. It does **not** publish the weights, the steps, the discount or the handling of a remainder of 10. So the detailed algorithm above is **not** taken from an official document. It follows established open-source libraries:
+
+- [validate-docbr](https://github.com/alvarofpp/validate-docbr) (Python), [validation-br](https://github.com/klawdyo/validation-br) (TypeScript) and [phenpessoa/br](https://github.com/phenpessoa/br) (Go) give the same check digits as this library on every input we compared. validation-br and phenpessoa/br write it with different weights and no discount (`2..10`, then `3..11` plus 2 times the first digit), which is equivalent modulo 11.
+- [Respect/Validation](https://github.com/Respect/Validation) (PHP) uses the same weights and discount as this library, but differs in one edge case. When the discount is 2 and the second sum modulo 11 is 1, the result is -1. This library, like the Python, TypeScript and Go ones, turns it into `0` (for example base `000000182` gives `00`). The PHP rule stops at 10, so it can never accept a number that reaches this case.
+
+The tests include an independent check that computes the digits with the `2..10` / `3..11` weights and compares them with this library. That shows the two formulations agree. It does not show either one is the official rule, because both come from public libraries.
+
 ## What it does not do
 
 - It does not check that a CPF/CNPJ/CEP **exists**. Only that it is well formed. For real lookups use the Receita Federal / BrasilAPI / ViaCEP.
-- No phone numbers, RG, PIS or CNH (yet, see the issues).
+- No phone numbers, RG or PIS (yet, see the issues).
 
 ## Development
 

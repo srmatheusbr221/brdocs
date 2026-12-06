@@ -23,3 +23,6 @@ export function cnpjCheckDigits(base: string): string;
 
 export function isValidCep(value: string): boolean;
 export function formatCep(value: string): string;
+
+export function isValidCnh(value: string): boolean;
+export function cnhCheckDigits(base: string): string;

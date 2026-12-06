@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- CNH (driver's licence): `isValidCnh` and `cnhCheckDigits`
+
 ## 0.1.0
 
 First public version.
